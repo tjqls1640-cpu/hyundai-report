@@ -1,6 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Lora:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
+@variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: "Lora", Georgia, serif;
@@ -16,6 +18,19 @@
   --color-natural-primary-hover: #484833;
   --color-natural-secondary: #7A746C;
   --color-natural-placeholder: #CAC5BF;
+
+  /* Cozy Warm Brown / Dark Sepia theme mapped directly to slate colors */
+  --color-slate-100: #F6F3F0;
+  --color-slate-200: #EAE3DD;
+  --color-slate-300: #D2C4B9;
+  --color-slate-400: #B09F91;
+  --color-slate-500: #8F7968;
+  --color-slate-600: #705948;
+  --color-slate-700: #544133;
+  --color-slate-800: #382A20;
+  --color-slate-850: #2D221A;
+  --color-slate-900: #251C15;
+  --color-slate-950: #1A110B;
 }
 
 /* Custom scrollbars */
