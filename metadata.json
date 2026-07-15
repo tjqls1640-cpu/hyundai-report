@@ -1,0 +1,6 @@
+{
+  "name": "AI Smart Checklist",
+  "description": "자연어를 실시간으로 분석하여 구조화된 체크리스트로 자동 변환하고 관리하는 지능형 업무 관리 서비스",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
