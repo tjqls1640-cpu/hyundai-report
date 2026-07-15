@@ -1,14 +1,15 @@
 import React from "react";
 import { Project } from "../types";
 import { calculateProgress, calculateDDay } from "../utils";
-import { Activity, Circle, CheckSquare, Clock, Archive } from "lucide-react";
+import { Activity, Circle, CheckSquare, Clock, Archive, Calendar } from "lucide-react";
 import { motion } from "motion/react";
 
 interface StatsPanelProps {
   project: Project;
+  onUpdateProject: (updated: Project) => void;
 }
 
-export const StatsPanel: React.FC<StatsPanelProps> = ({ project }) => {
+export const StatsPanel: React.FC<StatsPanelProps> = ({ project, onUpdateProject }) => {
   const percent = calculateProgress(project.tasks);
   const dDayStr = calculateDDay(project.targetDate);
 
@@ -77,33 +78,41 @@ export const StatsPanel: React.FC<StatsPanelProps> = ({ project }) => {
         </p>
       </div>
 
-      {/* SECTION 2: D-DAY TIMELINE */}
+      {/* SECTION 2: D-DAY TIMELINE (PROJECT DEADLINE) */}
       <div className="bg-white dark:bg-slate-900 border border-natural-border dark:border-slate-800 rounded-2xl p-5 shadow-sm">
         <h3 className="text-[10px] font-bold text-natural-muted dark:text-slate-500 uppercase tracking-widest mb-3.5">
-          스케줄 마감 일정
+          프로젝트 최종 마감일정
         </h3>
 
         <div className="flex items-center gap-4">
           {/* D-Day badge icon */}
           <div
-            className={`w-14 h-14 rounded-2xl flex flex-col items-center justify-center text-white font-bold text-xs shadow-sm transition-all duration-300 ${
-              dDayStr.includes("지연")
+            className={`w-14 h-14 rounded-2xl flex flex-col items-center justify-center text-white font-bold text-xs shadow-sm transition-all duration-300 shrink-0 ${
+              !project.targetDate
+                ? "bg-natural-sidebar dark:bg-slate-800 text-natural-muted dark:text-slate-500 border border-natural-border"
+                : dDayStr.includes("지연")
                 ? "bg-red-500"
-                : dDayStr.includes("D-Day")
+                : dDayStr.includes("오늘") || dDayStr.includes("D-Day")
                 ? "bg-amber-500"
                 : "bg-natural-primary dark:bg-natural-primary"
             }`}
           >
-            <span>{dDayStr.split(" ")[0]}</span>
+            <span>{project.targetDate ? dDayStr.split(" ")[0] : "-"}</span>
           </div>
 
           <div className="flex-1 min-w-0">
-            <h4 className="text-sm font-bold text-natural-text dark:text-slate-200 truncate">
-              {project.title}
-            </h4>
-            <p className="text-[11px] text-natural-muted dark:text-slate-500 mt-0.5 font-bold uppercase tracking-wider">
-              D-Day: {project.targetDate || "미설정"}
-            </p>
+            <span className="text-[10px] font-bold text-natural-muted uppercase tracking-wider block mb-1">
+              마감일 지정 / 변경
+            </span>
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-natural-border dark:border-slate-850 bg-natural-sidebar/40 dark:bg-slate-950 focus-within:ring-1 focus-within:ring-natural-primary">
+              <Calendar className="w-3.5 h-3.5 text-natural-primary shrink-0" />
+              <input
+                type="date"
+                value={project.targetDate || ""}
+                onChange={(e) => onUpdateProject({ ...project, targetDate: e.target.value })}
+                className="text-xs font-bold bg-transparent border-none p-0 focus:outline-none cursor-pointer w-full text-natural-secondary dark:text-slate-300 [color-scheme:light] dark:[color-scheme:dark]"
+              />
+            </div>
           </div>
         </div>
       </div>

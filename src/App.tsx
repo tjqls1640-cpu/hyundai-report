@@ -73,6 +73,11 @@ export default function App() {
 
   useEffect(() => {
     localStorage.setItem("ai_smart_checklist_dark", String(isDarkMode));
+    if (isDarkMode) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
   }, [isDarkMode]);
 
   // Find currently active project
@@ -293,7 +298,7 @@ export default function App() {
             </AnimatePresence>
 
             {/* Natural language input block */}
-            <MainInput onAnalyze={handleAnalyze} isLoading={isLoading} />
+            <MainInput onAnalyze={handleAnalyze} isLoading={isLoading} activeProjectPrompt={activeProject?.originalPrompt} />
 
             {activeProject ? (
               <>
@@ -359,7 +364,7 @@ export default function App() {
           </main>
 
           {/* C. Right Sidebar: Statistics Indicators */}
-          {activeProject && <StatsPanel project={activeProject} />}
+          {activeProject && <StatsPanel project={activeProject} onUpdateProject={handleUpdateProject} />}
         </div>
       </div>
     </div>

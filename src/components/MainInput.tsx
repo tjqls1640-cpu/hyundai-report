@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "motion/react";
 interface MainInputProps {
   onAnalyze: (inputText: string) => Promise<void>;
   isLoading: boolean;
+  activeProjectPrompt?: string;
 }
 
 const TEMPLATES = [
@@ -34,10 +35,15 @@ const LOADING_STEPS = [
   "추가로 도움이 될 AI 맞춤 업무 제안을 구성하는 중...",
 ];
 
-export const MainInput: React.FC<MainInputProps> = ({ onAnalyze, isLoading }) => {
+export const MainInput: React.FC<MainInputProps> = ({ onAnalyze, isLoading, activeProjectPrompt = "" }) => {
   const [text, setText] = useState("");
   const [loadingStepIndex, setLoadingStepIndex] = useState(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Synchronize input text when the active project prompt changes
+  useEffect(() => {
+    setText(activeProjectPrompt);
+  }, [activeProjectPrompt]);
 
   // Rotate loading steps while processing
   useEffect(() => {

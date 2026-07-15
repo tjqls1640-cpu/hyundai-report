@@ -35,6 +35,7 @@ export const Checklist: React.FC<ChecklistProps> = ({ project, onUpdateProject, 
   const [filter, setFilter] = useState<"all" | TaskStatus>("all");
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [newTaskPriority, setNewTaskPriority] = useState<TaskPriority>("Medium");
+  const [newTaskDeadline, setNewTaskDeadline] = useState("");
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [editingTaskTitle, setEditingTaskTitle] = useState("");
 
@@ -59,6 +60,7 @@ export const Checklist: React.FC<ChecklistProps> = ({ project, onUpdateProject, 
       title: newTaskTitle.trim(),
       status: "todo",
       priority: newTaskPriority,
+      deadline: newTaskDeadline ? newTaskDeadline : undefined,
       order: newOrder,
     };
 
@@ -68,6 +70,7 @@ export const Checklist: React.FC<ChecklistProps> = ({ project, onUpdateProject, 
     });
     setNewTaskTitle("");
     setNewTaskPriority("Medium");
+    setNewTaskDeadline("");
   };
 
   // Handler: Toggle Task Status (todo <-> done)
@@ -136,8 +139,8 @@ export const Checklist: React.FC<ChecklistProps> = ({ project, onUpdateProject, 
     <div className="bg-white dark:bg-slate-900 border border-natural-border dark:border-slate-800 rounded-2xl p-6 shadow-sm transition-all duration-300">
       
       {/* 1. Project Info Headers (Inline Editable) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-natural-border/50 dark:border-slate-800/60 mb-5">
-        <div className="flex-1">
+      <div className="flex flex-col gap-4 pb-5 border-b border-natural-border/50 dark:border-slate-800/60 mb-5">
+        <div className="w-full">
           <input
             type="text"
             value={project.title}
@@ -145,28 +148,15 @@ export const Checklist: React.FC<ChecklistProps> = ({ project, onUpdateProject, 
             placeholder="프로젝트 제목을 입력하세요..."
             className="w-full text-xl md:text-2xl font-serif font-medium italic text-natural-text dark:text-slate-100 bg-transparent border-b border-transparent hover:border-natural-border focus:border-natural-primary focus:outline-none pb-1 transition-all duration-200"
           />
-          {project.originalPrompt && (
-            <p className="text-xs text-natural-muted dark:text-slate-500 mt-1.5 font-medium truncate max-w-xl">
-              💡 입력한 생각: &quot;{project.originalPrompt}&quot;
-            </p>
-          )}
         </div>
 
-        {/* Deadline Picker */}
-        <div className="flex items-center gap-2 bg-natural-sidebar dark:bg-slate-950 px-3.5 py-2 rounded-xl border border-natural-border dark:border-slate-800 self-start md:self-auto">
-          <Calendar className="w-4 h-4 text-natural-primary dark:text-natural-primary" />
-          <div className="flex flex-col">
-            <span className="text-[10px] font-bold text-natural-muted uppercase tracking-wider">
-              마감 기한
-            </span>
-            <input
-              type="date"
-              value={project.targetDate}
-              onChange={(e) => handleDateChange(e.target.value)}
-              className="text-xs font-bold text-natural-secondary dark:text-slate-300 bg-transparent border-none focus:outline-none p-0 cursor-pointer"
-            />
+        {/* Inputted thoughts */}
+        {project.originalPrompt && (
+          <div className="p-3 bg-natural-sidebar/40 dark:bg-slate-950/40 border border-natural-border/40 dark:border-slate-800 rounded-xl text-xs text-natural-secondary dark:text-slate-400 font-medium leading-relaxed w-full">
+            <span className="font-bold text-natural-primary dark:text-natural-primary block mb-1">💡 입력했던 생각:</span>
+            <p className="whitespace-pre-wrap">{project.originalPrompt}</p>
           </div>
-        </div>
+        )}
       </div>
 
       {/* 2. Filter Status Tabs */}
@@ -287,9 +277,32 @@ export const Checklist: React.FC<ChecklistProps> = ({ project, onUpdateProject, 
                     )}
                   </div>
 
-                  {/* Right interactive items (Priority, Status, Move order, Trash) */}
-                  <div className="flex items-center gap-2 shrink-0">
+                  {/* Right interactive items (Deadline, Priority, Status, Move order, Trash) */}
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
                     
+                    {/* Task Deadline Picker */}
+                    {(() => {
+                      const isOverdue = task.deadline && task.status !== "done" && new Date(task.deadline).getTime() < new Date().setHours(0,0,0,0);
+                      const deadlineBg = isOverdue
+                        ? "bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-900/40 text-red-600 dark:text-red-400"
+                        : "bg-natural-sidebar/60 dark:bg-slate-950 border-natural-border/40 dark:border-slate-800 text-natural-secondary dark:text-slate-300";
+
+                      return (
+                        <div className={`flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors ${deadlineBg}`}>
+                          <Calendar className="w-3 h-3 text-current" />
+                          <input
+                            type="date"
+                            value={task.deadline || ""}
+                            onChange={(e) =>
+                              handleUpdateTaskProperty(task.id, { deadline: e.target.value || undefined })
+                            }
+                            className="text-[10px] font-bold bg-transparent border-none p-0 focus:outline-none cursor-pointer w-24 text-center text-current [color-scheme:light] dark:[color-scheme:dark]"
+                            title={isOverdue ? "마감기한 지남!" : "업무 마감기한 설정"}
+                          />
+                        </div>
+                      );
+                    })()}
+
                     {/* Priority Selector Badge */}
                     <select
                       value={task.priority}
@@ -376,7 +389,19 @@ export const Checklist: React.FC<ChecklistProps> = ({ project, onUpdateProject, 
           />
         </div>
 
-        <div className="flex gap-2 w-full sm:w-auto shrink-0 justify-end">
+        <div className="flex flex-wrap sm:flex-nowrap gap-2 w-full sm:w-auto shrink-0 justify-end">
+          {/* Optional Task Deadline */}
+          <div className="flex items-center gap-1.5 rounded-xl border border-natural-border dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-natural-secondary dark:text-slate-400 focus-within:ring-1 focus-within:ring-natural-primary">
+            <Calendar className="w-3.5 h-3.5 text-natural-primary" />
+            <input
+              type="date"
+              value={newTaskDeadline}
+              onChange={(e) => setNewTaskDeadline(e.target.value)}
+              className="text-xs font-bold bg-transparent border-none p-0 focus:outline-none cursor-pointer w-28 text-center text-natural-secondary dark:text-slate-300 [color-scheme:light] dark:[color-scheme:dark]"
+              title="마감기한 설정 (선택)"
+            />
+          </div>
+
           {/* Priority selector */}
           <select
             value={newTaskPriority}
